@@ -34,25 +34,25 @@ namespace {
 
 using Clock = std::chrono::steady_clock;
 
-constexpr int kW = 1200;
-constexpr int kH = 770;
+constexpr int kW = 1500;
+constexpr int kH = 930;
 
-constexpr int kCell = 63;
+constexpr int kCell = 74;
 constexpr int kBoardSize = kCell * 9;
-constexpr int kBoardX = 66;
-constexpr int kBoardY = 120;
+constexpr int kBoardX = 80;
+constexpr int kBoardY = 140;
 
-constexpr int kCardX = 48;
-constexpr int kCardY = 102;
-constexpr int kCardSize = 603;
+constexpr int kCardX = 56;
+constexpr int kCardY = 116;
+constexpr int kCardSize = 714;
 
-constexpr int kPanelX = 696;
-constexpr int kPanelY = 102;
-constexpr int kPanelW = 456;
-constexpr int kPanelH = 603;
+constexpr int kPanelX = 812;
+constexpr int kPanelY = 116;
+constexpr int kPanelW = 632;
+constexpr int kPanelH = 714;
 
-constexpr int kInnerX = 720;
-constexpr int kInnerW = 408;
+constexpr int kInnerX = 848;
+constexpr int kInnerW = 560;
 
 const wchar_t* const kUiFont = L"Microsoft YaHei UI";
 const wchar_t* const kNumFont = L"Segoe UI";
@@ -192,8 +192,8 @@ void DrawTextRight(int right, int y, const std::wstring& text, int size,
 enum class ButtonStyle { Primary, Light, Selected, Ghost };
 
 void DrawButton(const Rect& r, const std::wstring& label, ButtonStyle style,
-                bool hover, bool disabled = false, int textSize = 15) {
-    const float radius = 11.0f;
+                bool hover, bool disabled = false, int textSize = 18) {
+    const float radius = 13.0f;
 
     if (disabled) {
         FillRound(r, radius, Col(246, 248, 251));
@@ -234,38 +234,42 @@ void DrawButton(const Rect& r, const std::wstring& label, ButtonStyle style,
 
 void DrawCard(const Rect& r, float radius, bool shadow = true) {
     if (shadow) {
-        FillRound(Rect{r.x, r.y + 7, r.w, r.h}, radius, Col(230, 234, 243));
+        FillRound(Rect{r.x, r.y + 10, r.w, r.h}, radius, Col(230, 234, 243));
     }
     FillRound(r, radius, kSurface);
     StrokeRound(r, radius, Col(231, 235, 243), 1.0f);
 }
 
-void DrawPauseBars(int cx, int cy, color_t c) {
+void DrawPauseBars(int cx, int cy, color_t c, int height = 18) {
+    const float barW = static_cast<float>(height) * 0.28f;
+    const float gap = barW * 0.6f;
     setfillcolor(c);
-    ege_fillroundrect(static_cast<float>(cx - 8), static_cast<float>(cy - 9),
-                      5.0f, 18.0f, 2.0f);
-    ege_fillroundrect(static_cast<float>(cx + 3), static_cast<float>(cy - 9),
-                      5.0f, 18.0f, 2.0f);
+    ege_fillroundrect(static_cast<float>(cx) - barW - gap,
+                      static_cast<float>(cy - height / 2), barW,
+                      static_cast<float>(height), barW * 0.45f);
+    ege_fillroundrect(static_cast<float>(cx) + gap,
+                      static_cast<float>(cy - height / 2), barW,
+                      static_cast<float>(height), barW * 0.45f);
 }
 
 void DrawClockIcon(int cx, int cy, color_t c) {
-    setlinewidth(1.6f);
+    setlinewidth(2.2f);
     setcolor(c);
-    ege_circle(static_cast<float>(cx), static_cast<float>(cy), 7.0f);
+    ege_circle(static_cast<float>(cx), static_cast<float>(cy), 10.0f);
     ege_line(static_cast<float>(cx), static_cast<float>(cy),
-             static_cast<float>(cx), static_cast<float>(cy - 4.2f));
+             static_cast<float>(cx), static_cast<float>(cy - 6.0f));
     ege_line(static_cast<float>(cx), static_cast<float>(cy),
-             static_cast<float>(cx + 3.4f), static_cast<float>(cy + 1.8f));
+             static_cast<float>(cx + 5.0f), static_cast<float>(cy + 2.6f));
 }
 
 void DrawAlertIcon(int cx, int cy, color_t c) {
-    setlinewidth(1.6f);
+    setlinewidth(2.2f);
     setcolor(c);
-    ege_circle(static_cast<float>(cx), static_cast<float>(cy), 7.0f);
-    ege_line(static_cast<float>(cx), static_cast<float>(cy - 3.5f),
-             static_cast<float>(cx), static_cast<float>(cy + 1.0f));
+    ege_circle(static_cast<float>(cx), static_cast<float>(cy), 10.0f);
+    ege_line(static_cast<float>(cx), static_cast<float>(cy - 5.0f),
+             static_cast<float>(cx), static_cast<float>(cy + 1.5f));
     setfillcolor(c);
-    ege_fillcircle(static_cast<float>(cx), static_cast<float>(cy + 4.3f), 1.15f);
+    ege_fillcircle(static_cast<float>(cx), static_cast<float>(cy + 6.2f), 1.7f);
 }
 
 // ---------------------------------------------------------------------------
@@ -1202,18 +1206,18 @@ bool SudokuApp::BoardCellAt(int mx, int my, int& row, int& col) const {
 }
 
 Rect SudokuApp::NumberButtonRect(int index) const {
-    const int gap = 12;
-    const int bw = 128;
-    const int bh = 62;
+    const int gap = 16;
+    const int bw = 176;
+    const int bh = 84;
     const int row = index / 3;
     const int col = index % 3;
-    return Rect{kInnerX + col * (bw + gap), 304 + row * (bh + 10), bw, bh};
+    return Rect{kInnerX + col * (bw + gap), 378 + row * (bh + 10), bw, bh};
 }
 
 Rect SudokuApp::UtilityButtonRect(int index) const {
     const int gap = 8;
-    const int bw = 96;
-    return Rect{kInnerX + index * (bw + gap), 526, bw, 56};
+    const int bw = 134;
+    return Rect{kInnerX + index * (bw + gap), 670, bw, 62};
 }
 
 void SudokuApp::HandleMouseDown() {
@@ -1228,9 +1232,9 @@ void SudokuApp::HandleMouseDown() {
 }
 
 void SudokuApp::HandleGameClick() {
-    const Rect pauseButton{878, 22, 42, 42};
-    const Rect helpButton{932, 22, 82, 42};
-    const Rect newGameButton{1026, 22, 126, 42};
+    const Rect pauseButton{1080, 28, 56, 50};
+    const Rect helpButton{1148, 28, 108, 50};
+    const Rect newGameButton{1268, 28, 176, 50};
 
     if (Hovered(pauseButton, mouseX_, mouseY_) && !game_.won) {
         OpenOverlay(Overlay::Pause);
@@ -1301,7 +1305,7 @@ void SudokuApp::HandleGameClick() {
         return;
     }
 
-    const Rect newGameWide{kInnerX, 598, kInnerW, 46};
+    const Rect newGameWide{kInnerX, 748, kInnerW, 56};
     if (Hovered(newGameWide, mouseX_, mouseY_)) {
         OpenOverlay(Overlay::NewGame);
     }
@@ -1312,13 +1316,13 @@ void SudokuApp::HandleOverlayClick() {
         for (int i = 0; i < 4; ++i) {
             const int col = i % 2;
             const int row = i / 2;
-            const Rect card{316 + col * 296, 248 + row * 118, 276, 104};
+            const Rect card{390 + col * 380, 285 + row * 175, 360, 160};
             if (Hovered(card, mouseX_, mouseY_)) {
                 RequestNewGame(i);
                 return;
             }
         }
-        const Rect cancel{510, 500, 180, 44};
+        const Rect cancel{640, 650, 220, 54};
         if (Hovered(cancel, mouseX_, mouseY_)) {
             CloseOverlay();
         }
@@ -1326,7 +1330,7 @@ void SudokuApp::HandleOverlayClick() {
     }
 
     if (overlay_ == Overlay::Help) {
-        const Rect close{520, 538, 160, 44};
+        const Rect close{650, 690, 200, 54};
         if (Hovered(close, mouseX_, mouseY_)) {
             CloseOverlay();
         }
@@ -1334,8 +1338,8 @@ void SudokuApp::HandleOverlayClick() {
     }
 
     if (overlay_ == Overlay::Pause) {
-        const Rect resume{452, 408, 140, 44};
-        const Rect restart{608, 408, 140, 44};
+        const Rect resume{560, 520, 180, 56};
+        const Rect restart{760, 520, 180, 56};
         if (Hovered(resume, mouseX_, mouseY_)) {
             CloseOverlay();
         } else if (Hovered(restart, mouseX_, mouseY_)) {
@@ -1345,9 +1349,9 @@ void SudokuApp::HandleOverlayClick() {
     }
 
     if (overlay_ == Overlay::Win) {
-        const Rect replay{422, 398, 170, 44};
-        const Rect choose{608, 398, 170, 44};
-        const Rect view{548, 454, 104, 28};
+        const Rect replay{540, 575, 200, 56};
+        const Rect choose{760, 575, 200, 56};
+        const Rect view{700, 650, 100, 36};
 
         if (Hovered(replay, mouseX_, mouseY_)) {
             RequestNewGame(game_.difficulty);
@@ -1389,30 +1393,30 @@ void SudokuApp::DrawFrame() {
 
 void SudokuApp::DrawBackground() {
     setfillcolor(Col(237, 242, 255));
-    ege_fillcircle(1185.0f, 58.0f, 185.0f);
+    ege_fillcircle(1480.0f, 48.0f, 220.0f);
 
     setfillcolor(Col(250, 251, 254));
-    ege_fillcircle(18.0f, 754.0f, 160.0f);
+    ege_fillcircle(12.0f, 918.0f, 190.0f);
 
     setfillcolor(Col(241, 245, 252));
-    ege_fillcircle(1170.0f, 742.0f, 120.0f);
+    ege_fillcircle(1460.0f, 900.0f, 150.0f);
 }
 
 // ------------------------------ 绘制：顶栏 --------------------------------
 
 void SudokuApp::DrawLogo() {
-    FillRound(Rect{48, 24, 44, 44}, 13.0f, Col(214, 220, 245));
-    FillRound(Rect{48, 20, 44, 44}, 13.0f, kAccent);
+    FillRound(Rect{56, 28, 56, 56}, 17.0f, Col(214, 220, 245));
+    FillRound(Rect{56, 24, 56, 56}, 17.0f, kAccent);
 
-    const int gx = 57;
-    const int gy = 29;
-    const int step = 10;
+    const int gx = 68;
+    const int gy = 36;
+    const int step = 14;
 
     setfillcolor(Col(255, 255, 255));
     for (int r = 0; r < 3; ++r) {
         for (int c = 0; c < 3; ++c) {
             ege_fillrect(static_cast<float>(gx + c * step),
-                         static_cast<float>(gy + r * step), 5.0f, 5.0f);
+                         static_cast<float>(gy + r * step), 7.0f, 7.0f);
         }
     }
 }
@@ -1420,29 +1424,29 @@ void SudokuApp::DrawLogo() {
 void SudokuApp::DrawTopBar() {
     DrawLogo();
 
-    DrawText(104, 17, L"数独", 28, kInk, 700);
-    DrawText(105, 52, L"SUDOKU  ·  静心推理", 13, kMutedLight, 500);
+    DrawText(128, 15, L"数独", 40, kInk, 700);
+    DrawText(130, 69, L"SUDOKU  ·  静心推理", 18, kMutedLight, 500);
 
-    const Rect pauseButton{878, 22, 42, 42};
-    const Rect helpButton{932, 22, 82, 42};
-    const Rect newGameButton{1026, 22, 126, 42};
+    const Rect pauseButton{1080, 28, 56, 50};
+    const Rect helpButton{1148, 28, 108, 50};
+    const Rect newGameButton{1268, 28, 176, 50};
 
     const bool canHover = overlay_ == Overlay::None && !generating_;
 
     // 暂停（图标按钮）
     {
         const bool hov = canHover && !game_.won && Hovered(pauseButton, mouseX_, mouseY_);
-        FillRound(pauseButton, 11.0f, hov ? kAccentSoft : kSurface);
-        StrokeRound(pauseButton, 11.0f, hov ? kAccentBorder : kLine, 1.0f);
-        DrawPauseBars(899, 43, game_.won ? Col(190, 197, 209) : (hov ? kAccent : kMuted));
+        FillRound(pauseButton, 14.0f, hov ? kAccentSoft : kSurface);
+        StrokeRound(pauseButton, 14.0f, hov ? kAccentBorder : kLine, 1.0f);
+        DrawPauseBars(1108, 53, game_.won ? Col(190, 197, 209) : (hov ? kAccent : kMuted), 24);
     }
 
     DrawButton(helpButton, L"帮助", ButtonStyle::Light,
-               canHover && Hovered(helpButton, mouseX_, mouseY_), false, 15);
-    DrawButton(newGameButton, L"+  新游戏", ButtonStyle::Primary,
-               canHover && Hovered(newGameButton, mouseX_, mouseY_), false, 15);
+               canHover && Hovered(helpButton, mouseX_, mouseY_), false, 20);
+    DrawButton(newGameButton, L"+   新游戏", ButtonStyle::Primary,
+               canHover && Hovered(newGameButton, mouseX_, mouseY_), false, 20);
 
-    HLine(48, 1152, 86, kLineSoft, 1.0f);
+    HLine(56, 1444, 106, kLineSoft, 1.0f);
 }
 
 // ------------------------------ 绘制：棋盘 --------------------------------
@@ -1494,10 +1498,10 @@ void SudokuApp::DrawBoard() {
     if (selected >= 0 && selected < 81 && overlay_ == Overlay::None && !generating_) {
         const int x = kBoardX + sc * kCell;
         const int y = kBoardY + sr * kCell;
-        setlinewidth(2.2f);
+        setlinewidth(3.0f);
         setcolor(kAccent);
-        ege_rectangle(static_cast<float>(x + 1.5f), static_cast<float>(y + 1.5f),
-                      static_cast<float>(kCell - 3), static_cast<float>(kCell - 3));
+        ege_rectangle(static_cast<float>(x + 2.0f), static_cast<float>(y + 2.0f),
+                      static_cast<float>(kCell - 4), static_cast<float>(kCell - 4));
     }
 
     // 悬停框
@@ -1507,10 +1511,10 @@ void SudokuApp::DrawBoard() {
         const int hr = hoverCell_ / 9;
         const int x = kBoardX + hc * kCell;
         const int y = kBoardY + hr * kCell;
-        setlinewidth(1.2f);
+        setlinewidth(1.6f);
         setcolor(kAccentBorder);
-        ege_rectangle(static_cast<float>(x + 1.0f), static_cast<float>(y + 1.0f),
-                      static_cast<float>(kCell - 2), static_cast<float>(kCell - 2));
+        ege_rectangle(static_cast<float>(x + 1.5f), static_cast<float>(y + 1.5f),
+                      static_cast<float>(kCell - 3), static_cast<float>(kCell - 3));
     }
 
     // 提示闪烁框
@@ -1526,10 +1530,10 @@ void SudokuApp::DrawBoard() {
             const int y = kBoardY + hr * kCell;
 
             ege_setalpha(static_cast<unsigned char>(alpha));
-            setlinewidth(3.0f);
+            setlinewidth(4.0f);
             setcolor(kHint);
-            ege_rectangle(static_cast<float>(x + 2.5f), static_cast<float>(y + 2.5f),
-                          static_cast<float>(kCell - 5), static_cast<float>(kCell - 5));
+            ege_rectangle(static_cast<float>(x + 3.0f), static_cast<float>(y + 3.0f),
+                          static_cast<float>(kCell - 6), static_cast<float>(kCell - 6));
             ege_setalpha(255);
         }
     }
@@ -1537,7 +1541,7 @@ void SudokuApp::DrawBoard() {
 
 void SudokuApp::DrawGrid() {
     // 细线
-    setlinewidth(1.0f);
+    setlinewidth(1.2f);
     setcolor(Col(229, 233, 241));
     for (int i = 1; i <= 8; ++i) {
         if (i % 3 == 0) {
@@ -1552,7 +1556,7 @@ void SudokuApp::DrawGrid() {
     }
 
     // 宫线
-    setlinewidth(2.0f);
+    setlinewidth(2.4f);
     setcolor(Col(174, 184, 202));
     for (int i = 3; i <= 6; i += 3) {
         const int x = kBoardX + i * kCell;
@@ -1564,7 +1568,7 @@ void SudokuApp::DrawGrid() {
     }
 
     // 外框
-    setlinewidth(2.2f);
+    setlinewidth(2.8f);
     setcolor(Col(157, 168, 190));
     ege_rectangle(static_cast<float>(kBoardX), static_cast<float>(kBoardY),
                   static_cast<float>(kBoardSize), static_cast<float>(kBoardSize));
@@ -1572,7 +1576,7 @@ void SudokuApp::DrawGrid() {
 
 void SudokuApp::DrawNumbers() {
     // 题目数字（较粗、深色）
-    UseFont(34, 650, kNumFont);
+    UseFont(46, 650, kNumFont);
     for (int idx = 0; idx < 81; ++idx) {
         if (game_.given[idx] == 0 || game_.value[idx] == 0) {
             continue;
@@ -1587,7 +1591,7 @@ void SudokuApp::DrawNumbers() {
     }
 
     // 玩家填写 / 提示数字
-    UseFont(34, 600, kNumFont);
+    UseFont(46, 600, kNumFont);
     for (int idx = 0; idx < 81; ++idx) {
         if (game_.given[idx] != 0 || game_.value[idx] == 0) {
             continue;
@@ -1604,7 +1608,7 @@ void SudokuApp::DrawNumbers() {
 }
 
 void SudokuApp::DrawNotes() {
-    UseFont(12, 500, kNumFont);
+    UseFont(15, 500, kNumFont);
     for (int idx = 0; idx < 81; ++idx) {
         if (game_.value[idx] != 0 || game_.notes[idx] == 0) {
             continue;
@@ -1620,8 +1624,8 @@ void SudokuApp::DrawNotes() {
                 continue;
             }
             const int slot = n - 1;
-            const int cx = x + 12 + (slot % 3) * 19;
-            const int cy = y + 12 + (slot / 3) * 19;
+            const int cx = x + 14 + (slot % 3) * 23;
+            const int cy = y + 14 + (slot / 3) * 23;
             wchar_t digit[2] = {static_cast<wchar_t>(L'0' + n), L'\0'};
             settextcolor(noteColor);
             const int tw = textwidth(digit);
@@ -1640,18 +1644,18 @@ void SudokuApp::DrawStatCard(const Rect& r, const std::wstring& label,
     StrokeRound(r, 12.0f, Col(234, 238, 246), 1.0f);
 
     if (clockIcon) {
-        DrawClockIcon(r.x + 21, r.y + 20, kMuted);
+        DrawClockIcon(r.x + 28, r.y + 28, kMuted);
     } else {
-        DrawAlertIcon(r.x + 21, r.y + 20, alert ? kError : kMuted);
+        DrawAlertIcon(r.x + 28, r.y + 28, alert ? kError : kMuted);
     }
 
-    DrawText(r.x + 36, r.y + 9, label, 13, kMuted, 500);
-    DrawText(r.x + 18, r.y + 31, value, 26, alert ? kError : kInk, 600,
+    DrawText(r.x + 48, r.y + 12, label, 18, kMuted, 500);
+    DrawText(r.x + 24, r.y + 40, value, 36, alert ? kError : kInk, 600,
              kNumFont);
 
     if (!suffix.empty()) {
-        const int vw = TextW(value, 26, 600, kNumFont);
-        DrawText(r.x + 18 + vw + 6, r.y + 46, suffix, 11, kMuted, 500);
+        const int vw = TextW(value, 36, 600, kNumFont);
+        DrawText(r.x + 24 + vw + 8, r.y + 58, suffix, 16, kMuted, 500);
     }
 }
 
@@ -1689,10 +1693,10 @@ void SudokuApp::DrawNumberPad() {
         StrokeRound(r, 12.0f, border, active ? 1.4f : 1.0f);
 
         const std::wstring digit(1, static_cast<wchar_t>(L'0' + number));
-        DrawTextCenter(r.x + r.w / 2, r.y + 20, digit, 28, textColor, 600, kNumFont);
-        DrawTextCenter(r.x + r.w / 2, r.y + 49,
+        DrawTextCenter(r.x + r.w / 2, r.y + 27, digit, 40, textColor, 600, kNumFont);
+        DrawTextCenter(r.x + r.w / 2, r.y + 68,
                        remaining > 0 ? L"剩 " + std::to_wstring(remaining) : L"已满",
-                       13, countColor, 500);
+                       18, countColor, 500);
     }
 }
 
@@ -1702,70 +1706,69 @@ void SudokuApp::DrawUtilities() {
 
     DrawButton(UtilityButtonRect(0), L"撤销", ButtonStyle::Light,
                canUndo && Hovered(UtilityButtonRect(0), mouseX_, mouseY_),
-               !canUndo, 15);
+               !canUndo, 20);
     DrawButton(UtilityButtonRect(1), L"擦除", ButtonStyle::Light,
                canUse && Hovered(UtilityButtonRect(1), mouseX_, mouseY_),
-               !canUse, 15);
+               !canUse, 20);
     DrawButton(UtilityButtonRect(2), L"笔记",
                game_.notesMode ? ButtonStyle::Selected : ButtonStyle::Light,
                canUse && Hovered(UtilityButtonRect(2), mouseX_, mouseY_),
-               !canUse, 15);
+               !canUse, 20);
     DrawButton(UtilityButtonRect(3), L"提示", ButtonStyle::Light,
                canUse && Hovered(UtilityButtonRect(3), mouseX_, mouseY_),
-               !canUse, 15);
+               !canUse, 20);
 }
 
 void SudokuApp::DrawFooter() {
-    HLine(kInnerX, kInnerX + kInnerW, 653, kLineSoft, 1.0f);
-    DrawText(kInnerX, 660, L"方向键移动 · 1-9 填数 · 空格笔记", 13, kMuted, 400);
-    DrawText(kInnerX, 680, L"H 提示 · E 擦除 · Ctrl+Z 撤销 · P 暂停", 13,
-             kMuted, 400);
+    DrawTextCenter(kW / 2, 864,
+                   L"方向键移动 · 1-9 填数 · 空格笔记 · H 提示 · E 擦除 · Ctrl+Z 撤销 · P 暂停 · F1 帮助",
+                   20, kMuted, 500);
 }
 
 void SudokuApp::DrawPanel() {
     DrawCard(Rect{kPanelX, kPanelY, kPanelW, kPanelH}, 20.0f, true);
 
-    DrawText(kInnerX, 107, L"对局", 22, kInk, 700);
+    DrawText(kInnerX, 128, L"对局", 30, kInk, 700);
 
     const std::wstring sub = L"第 " + std::to_wstring(game_.gameNo) +
                              L" 局 · 已完成 " +
                              std::to_wstring(game_.CorrectCount()) + L" / 81";
-    DrawText(kInnerX, 139, sub, 13, kMuted, 500);
+    DrawText(kInnerX, 170, sub, 18, kMuted, 500);
 
     // 难度标签
     const LevelInfo& level = kLevels[game_.difficulty];
-    const Rect pill{1066, 110, 62, 28};
-    FillRound(pill, 14.0f, level.soft);
-    DrawTextCenter(pill.x + pill.w / 2, pill.y + 14, level.name, 14, level.color, 600);
+    const Rect pill{1336, 128, 72, 34};
+    FillRound(pill, 17.0f, level.soft);
+    DrawTextCenter(pill.x + pill.w / 2, pill.y + 17, level.name, 18, level.color, 600);
 
     // 时间 / 错误
     const std::wstring timeText = FormatTime(timer_.ElapsedMs());
-    DrawStatCard(Rect{kInnerX, 168, 198, 82}, L"用时", timeText, L"", false, true);
+    DrawStatCard(Rect{kInnerX, 204, 272, 104}, L"用时", timeText, L"", false, true);
 
     const int mistakes = game_.mistakes;
-    DrawStatCard(Rect{kInnerX + 210, 168, 198, 82}, L"错误",
+    DrawStatCard(Rect{kInnerX + 288, 204, 272, 104}, L"错误",
                  std::to_wstring(mistakes), L"次", mistakes > 0, false);
 
     // 进度条
     const int progress = game_.CorrectCount();
-    const Rect progressTrack{kInnerX, 260, kInnerW, 4};
-    FillRound(progressTrack, 2.0f, Col(234, 238, 246));
+    const Rect progressTrack{kInnerX, 326, kInnerW, 6};
+    FillRound(progressTrack, 3.0f, Col(234, 238, 246));
     if (progress > 0) {
-        const int pw = std::max(4, kInnerW * progress / 81);
-        FillRound(Rect{kInnerX, 260, pw, 4}, 2.0f, kAccent);
+        const int pw = std::max(6, kInnerW * progress / 81);
+        FillRound(Rect{kInnerX, 326, pw, 6}, 3.0f, kAccent);
     }
 
-    DrawText(kInnerX, 276, L"数字", 14, kInkSoft, 600);
-    DrawTextRight(kInnerX + kInnerW, 276,
-                  game_.notesMode ? L"笔记模式 · 开" : L"选择数字填入", 13,
+    DrawText(kInnerX, 344, L"数字", 20, kInkSoft, 600);
+    DrawTextRight(kInnerX + kInnerW, 344,
+                  game_.notesMode ? L"笔记模式 · 开" : L"选择数字填入", 18,
                   game_.notesMode ? kAccent : kMuted, 500);
 
     DrawNumberPad();
     DrawUtilities();
 
-    const Rect newGameWide{kInnerX, 598, kInnerW, 46};
+    const Rect newGameWide{kInnerX, 748, kInnerW, 56};
     DrawButton(newGameWide, L"+   新游戏", ButtonStyle::Primary,
-               Hovered(newGameWide, mouseX_, mouseY_), false, 16);
+               Hovered(newGameWide, mouseX_, mouseY_), false, 21);
 
     DrawFooter();
 }
@@ -1804,69 +1807,69 @@ void SudokuApp::DrawDialogCard(const Rect& r) {
 void SudokuApp::DrawLevelCard(const Rect& r, int level, bool hover) {
     const LevelInfo& info = kLevels[level];
 
-    FillRound(r, 15.0f, hover ? kSurface : Col(250, 251, 254));
-    StrokeRound(r, 15.0f, hover ? info.color : Col(229, 233, 241),
-                hover ? 1.6f : 1.0f);
+    FillRound(r, 18.0f, hover ? kSurface : Col(250, 251, 254));
+    StrokeRound(r, 18.0f, hover ? info.color : Col(229, 233, 241),
+                hover ? 2.0f : 1.2f);
 
     setfillcolor(info.color);
-    ege_fillcircle(static_cast<float>(r.x + 23), static_cast<float>(r.y + 24), 4.0f);
+    ege_fillcircle(static_cast<float>(r.x + 30), static_cast<float>(r.y + 32), 5.5f);
 
-    DrawText(r.x + 35, r.y + 9, info.name, 21, kInk, 700);
-    DrawTextRight(r.x + r.w - 18, r.y + 14,
-                  std::to_wstring(info.holes) + L" 个空格", 13, kMuted, 500);
-    DrawText(r.x + 20, r.y + 41, info.desc, 13, kMuted, 500);
+    DrawText(r.x + 46, r.y + 15, info.name, 28, kInk, 700);
+    DrawTextRight(r.x + r.w - 22, r.y + 21,
+                  std::to_wstring(info.holes) + L" 个空格", 17, kMuted, 500);
+    DrawText(r.x + 26, r.y + 58, info.desc, 18, kMuted, 500);
 
-    const Rect badge{r.x + 20, r.y + 68, 100, 24};
-    FillRound(badge, 12.0f, info.soft);
-    DrawTextCenter(badge.x + badge.w / 2, badge.y + 12, L"保证唯一解", 12,
+    const Rect badge{r.x + 26, r.y + 105, 120, 28};
+    FillRound(badge, 14.0f, info.soft);
+    DrawTextCenter(badge.x + badge.w / 2, badge.y + 14, L"保证唯一解", 15,
                    info.color, 600);
 
     // 右下角的难度刻度
     for (int bar = 0; bar < 4; ++bar) {
-        const int bh = 6 + bar * 4;
-        const int bx = r.x + r.w - 54 + bar * 9;
-        const int by = r.y + 84 - bh;
-        FillRound(Rect{bx, by, 5, bh}, 2.0f,
+        const int bh = 9 + bar * 6;
+        const int bx = r.x + r.w - 80 + bar * 14;
+        const int by = r.y + 132 - bh;
+        FillRound(Rect{bx, by, 7, bh}, 3.0f,
                   bar <= level ? info.color : Col(229, 233, 242));
     }
 
     if (hover) {
-        DrawTextRight(r.x + r.w - 18, r.y + 41, L"开始  →", 11, info.color, 600);
+        DrawTextRight(r.x + r.w - 22, r.y + 58, L"开始  →", 16, info.color, 600);
     }
 }
 
 void SudokuApp::DrawNewGameDialog() {
     DrawBackdrop(135);
-    const Rect dialog{280, 150, 640, 430};
+    const Rect dialog{330, 140, 840, 660};
     DrawDialogCard(dialog);
 
-    DrawText(316, 171, L"开始新对局", 28, kInk, 700);
-    DrawText(316, 211, L"每道题都会随机生成，并且只有一个解", 14, kMuted, 500);
+    DrawText(390, 170, L"开始新对局", 40, kInk, 700);
+    DrawText(390, 228, L"每道题都会随机生成，并且只有一个解", 20, kMuted, 500);
 
     for (int i = 0; i < 4; ++i) {
         const int col = i % 2;
         const int row = i / 2;
-        const Rect card{316 + col * 296, 248 + row * 118, 276, 104};
+        const Rect card{390 + col * 380, 285 + row * 175, 360, 160};
         DrawLevelCard(card, i, Hovered(card, mouseX_, mouseY_));
     }
 
-    const Rect cancel{510, 500, 180, 44};
+    const Rect cancel{640, 650, 220, 54};
     DrawButton(cancel, game_.won ? L"关闭" : L"继续当前对局", ButtonStyle::Light,
-               Hovered(cancel, mouseX_, mouseY_), false, 15);
+               Hovered(cancel, mouseX_, mouseY_), false, 20);
 
-    DrawTextCenter(kW / 2, 561, L"按 1-4 快速选择，Esc 返回", 13, kMuted, 400);
+    DrawTextCenter(kW / 2, 728, L"按 1-4 快速选择，Esc 返回", 18, kMuted, 400);
 }
 
 void SudokuApp::DrawHelpDialog() {
     DrawBackdrop(135);
-    const Rect dialog{280, 150, 640, 460};
+    const Rect dialog{300, 120, 900, 690};
     DrawDialogCard(dialog);
 
-    DrawText(316, 173, L"玩法与操作", 27, kInk, 700);
-    DrawText(316, 212, L"用逻辑填满整个盘面，享受安静的推理时刻。", 14,
+    DrawText(360, 155, L"玩法与操作", 40, kInk, 700);
+    DrawText(360, 215, L"用逻辑填满整个盘面，享受安静的推理时刻。", 20,
              kMuted, 500);
 
-    DrawText(316, 245, L"规则", 13, kAccent, 700);
+    DrawText(360, 265, L"规则", 22, kAccent, 700);
 
     const wchar_t* rules[3] = {
         L"每一行、每一列、每个 3×3 宫内，1-9 都只能出现一次。",
@@ -1875,11 +1878,11 @@ void SudokuApp::DrawHelpDialog() {
     };
     for (int i = 0; i < 3; ++i) {
         setfillcolor(kAccentBorder);
-        ege_fillcircle(322.0f, static_cast<float>(272 + i * 25), 2.2f);
-        DrawText(334, 264 + i * 25, rules[i], 13, kInkSoft, 400);
+        ege_fillcircle(368.0f, static_cast<float>(313 + i * 45), 3.2f);
+        DrawText(382, 302 + i * 45, rules[i], 20, kInkSoft, 400);
     }
 
-    DrawText(316, 353, L"快捷键", 13, kAccent, 700);
+    DrawText(360, 465, L"快捷键", 22, kAccent, 700);
 
     struct Shortcut {
         const wchar_t* key;
@@ -1898,40 +1901,42 @@ void SudokuApp::DrawHelpDialog() {
     };
 
     auto drawShortcut = [&](int x, int y, const Shortcut& sc) {
-        const int keyW = TextW(sc.key, 12, 500) + 20;
-        const Rect keyChip{x, y, keyW, 26};
-        FillRound(keyChip, 7.0f, Col(243, 245, 250));
-        StrokeRound(keyChip, 7.0f, Col(228, 232, 241), 1.0f);
-        DrawTextCenter(x + keyW / 2, y + 12, sc.key, 12, kInkSoft, 500);
-        DrawText(x + keyW + 8, y + 4, sc.desc, 13, kMuted, 400);
+        const int keyW = TextW(sc.key, 17, 500) + 24;
+        const Rect keyChip{x, y, keyW, 32};
+        FillRound(keyChip, 9.0f, Col(243, 245, 250));
+        StrokeRound(keyChip, 9.0f, Col(228, 232, 241), 1.0f);
+        DrawTextCenter(x + keyW / 2, y + 16, sc.key, 17, kInkSoft, 500);
+        DrawText(x + keyW + 10, y + 6, sc.desc, 18, kMuted, 400);
     };
 
     for (int i = 0; i < 3; ++i) {
-        drawShortcut(316, 382 + i * 31, leftKeys[i]);
+        drawShortcut(360, 505 + i * 40, leftKeys[i]);
     }
     for (int i = 0; i < 4; ++i) {
-        drawShortcut(612, 382 + i * 31, rightKeys[i]);
+        drawShortcut(760, 505 + i * 40, rightKeys[i]);
     }
 
-    const Rect close{520, 538, 160, 44};
+    const Rect close{650, 690, 200, 54};
     DrawButton(close, L"知道了", ButtonStyle::Primary,
-               Hovered(close, mouseX_, mouseY_), false, 15);
+               Hovered(close, mouseX_, mouseY_), false, 20);
+
+    DrawTextCenter(kW / 2, 772, L"按 Esc 返回游戏", 17, kMuted, 400);
 }
 
 void SudokuApp::DrawWinDialog() {
     DrawBackdrop(140);
-    const Rect dialog{360, 175, 480, 350};
+    const Rect dialog{430, 205, 640, 520};
     DrawDialogCard(dialog);
 
     // 对勾徽章
     setfillcolor(kAccentSoft);
-    ege_fillcircle(600.0f, 208.0f, 23.0f);
-    setlinewidth(3.0f);
+    ege_fillcircle(750.0f, 265.0f, 34.0f);
+    setlinewidth(4.5f);
     setcolor(kAccent);
-    ege_line(590.0f, 208.0f, 597.0f, 215.0f);
-    ege_line(597.0f, 215.0f, 611.0f, 200.0f);
+    ege_line(735.0f, 265.0f, 745.0f, 276.0f);
+    ege_line(745.0f, 276.0f, 767.0f, 253.0f);
 
-    DrawTextCenter(kW / 2, 253, L"完成！", 29, kInk, 700);
+    DrawTextCenter(kW / 2, 335, L"完成！", 40, kInk, 700);
 
     std::wstring quote;
     if (winMistakes_ == 0) {
@@ -1941,11 +1946,11 @@ void SudokuApp::DrawWinDialog() {
     } else {
         quote = L"顺利完成，下一次会更快。";
     }
-    DrawTextCenter(kW / 2, 286, quote, 14, kMuted, 400);
+    DrawTextCenter(kW / 2, 390, quote, 20, kMuted, 400);
 
-    const int boxW = 132;
-    const int gap = 12;
-    const int startX = 390;
+    const int boxW = 180;
+    const int gap = 20;
+    const int startX = 460;
     const std::wstring values[3] = {
         FormatTime(winMs_),
         std::to_wstring(winMistakes_) + L" 次",
@@ -1953,73 +1958,73 @@ void SudokuApp::DrawWinDialog() {
     };
     const wchar_t* labels[3] = {L"用时", L"错误", L"提示"};
     for (int i = 0; i < 3; ++i) {
-        const Rect box{startX + i * (boxW + gap), 306, boxW, 62};
-        FillRound(box, 10.0f, Col(248, 250, 254));
-        DrawTextCenter(box.x + box.w / 2, box.y + 18, labels[i], 13, kMuted, 500);
-        DrawTextCenter(box.x + box.w / 2, box.y + 42, values[i], 18, kInk, 600);
+        const Rect box{startX + i * (boxW + gap), 425, boxW, 100};
+        FillRound(box, 14.0f, Col(248, 250, 254));
+        DrawTextCenter(box.x + box.w / 2, box.y + 28, labels[i], 18, kMuted, 500);
+        DrawTextCenter(box.x + box.w / 2, box.y + 64, values[i], 26, kInk, 600);
     }
 
     const std::wstring bestLine =
         winNewBest_ ? L"新纪录 · 本次最佳 " + FormatTime(winMs_)
                     : L"本次最佳 " + FormatTime(bestMs_[game_.difficulty]);
-    DrawTextCenter(kW / 2, 382, bestLine, 13,
+    DrawTextCenter(kW / 2, 550, bestLine, 18,
                    winNewBest_ ? kAccent : kMuted, 500);
 
-    const Rect replay{422, 398, 170, 44};
-    const Rect choose{608, 398, 170, 44};
+    const Rect replay{540, 575, 200, 56};
+    const Rect choose{760, 575, 200, 56};
     DrawButton(replay, L"再来一局", ButtonStyle::Primary,
-               Hovered(replay, mouseX_, mouseY_), false, 15);
+               Hovered(replay, mouseX_, mouseY_), false, 20);
     DrawButton(choose, L"选择难度", ButtonStyle::Light,
-               Hovered(choose, mouseX_, mouseY_), false, 15);
+               Hovered(choose, mouseX_, mouseY_), false, 20);
 
-    const Rect view{548, 454, 104, 28};
+    const Rect view{700, 650, 100, 36};
     DrawButton(view, L"查看棋盘", ButtonStyle::Ghost,
-               Hovered(view, mouseX_, mouseY_), false, 13);
+               Hovered(view, mouseX_, mouseY_), false, 17);
 }
 
 void SudokuApp::DrawPauseDialog() {
     DrawBackdrop(135);
-    const Rect dialog{410, 235, 380, 300};
+    const Rect dialog{490, 245, 520, 410};
     DrawDialogCard(dialog);
 
     setfillcolor(kAccentSoft);
-    ege_fillcircle(600.0f, 274.0f, 26.0f);
-    DrawPauseBars(600, 274, kAccent);
+    ege_fillcircle(750.0f, 310.0f, 34.0f);
+    DrawPauseBars(750, 310, kAccent, 28);
 
-    DrawTextCenter(kW / 2, 321, L"已暂停", 27, kInk, 700);
-    DrawTextCenter(kW / 2, 349, L"计时已停止，休息一下", 14, kMuted, 400);
-    DrawTextCenter(kW / 2, 377, FormatTime(timer_.ElapsedMs()), 22, kInkSoft, 600,
+    DrawTextCenter(kW / 2, 380, L"已暂停", 36, kInk, 700);
+    DrawTextCenter(kW / 2, 430, L"计时已停止，休息一下", 18, kMuted, 400);
+    DrawTextCenter(kW / 2, 475, FormatTime(timer_.ElapsedMs()), 30, kInkSoft, 600,
                    kNumFont);
 
-    const Rect resume{452, 408, 140, 44};
-    const Rect restart{608, 408, 140, 44};
+    const Rect resume{560, 520, 180, 56};
+    const Rect restart{760, 520, 180, 56};
     DrawButton(resume, L"继续游戏", ButtonStyle::Primary,
-               Hovered(resume, mouseX_, mouseY_), false, 14);
+               Hovered(resume, mouseX_, mouseY_), false, 20);
     DrawButton(restart, L"重新开始", ButtonStyle::Light,
-               Hovered(restart, mouseX_, mouseY_), false, 14);
+               Hovered(restart, mouseX_, mouseY_), false, 20);
 
-    DrawTextCenter(kW / 2, 476, L"按 Esc 或 P 继续", 13, kMuted, 400);
+    DrawTextCenter(kW / 2, 605, L"按 Esc 或 P 继续", 18, kMuted, 400);
 }
 
 void SudokuApp::DrawGeneratingDialog() {
     DrawBackdrop(105);
-    const Rect dialog{420, 300, 360, 160};
+    const Rect dialog{490, 350, 520, 230};
     DrawDialogCard(dialog);
 
-    const float cx = 600.0f;
-    const float cy = 342.0f;
-    setlinewidth(3.0f);
+    const float cx = 750.0f;
+    const float cy = 405.0f;
+    setlinewidth(4.0f);
     setcolor(Col(228, 232, 243));
-    ege_circle(cx, cy, 17.0f);
+    ege_circle(cx, cy, 24.0f);
 
     const int angle = static_cast<int>((GetTickCount64() / 5) % 360);
-    setlinewidth(3.5f);
+    setlinewidth(4.5f);
     setcolor(kAccent);
-    ege_arc(cx - 17.0f, cy - 17.0f, 34.0f, 34.0f,
+    ege_arc(cx - 24.0f, cy - 24.0f, 48.0f, 48.0f,
             static_cast<float>(angle), 270.0f);
 
-    DrawTextCenter(kW / 2, 377, L"正在生成题目", 18, kInk, 600);
-    DrawTextCenter(kW / 2, 403, L"随机终盘 · 唯一解校验", 13, kMuted, 400);
+    DrawTextCenter(kW / 2, 450, L"正在生成题目", 24, kInk, 600);
+    DrawTextCenter(kW / 2, 487, L"随机终盘 · 唯一解校验", 17, kMuted, 400);
 }
 
 void SudokuApp::DrawToast() {
@@ -2033,15 +2038,15 @@ void SudokuApp::DrawToast() {
         return;
     }
 
-    const int tw = TextW(toast_, 13, 500);
-    const int w = tw + 42;
-    const int h = 36;
+    const int tw = TextW(toast_, 19, 500);
+    const int w = tw + 56;
+    const int h = 40;
     const int x = (kW - w) / 2;
-    const int y = 720;
+    const int y = 882;
 
-    FillRound(Rect{x, y + 3, w, h}, 18.0f, Col(217, 222, 232));
-    FillRound(Rect{x, y, w, h}, 18.0f, Col(40, 51, 70));
-    DrawTextCenter(x + w / 2, y + h / 2, toast_, 13, Col(255, 255, 255), 500);
+    FillRound(Rect{x, y + 3, w, h}, 20.0f, Col(217, 222, 232));
+    FillRound(Rect{x, y, w, h}, 20.0f, Col(40, 51, 70));
+    DrawTextCenter(x + w / 2, y + h / 2, toast_, 19, Col(255, 255, 255), 500);
 }
 
 }  // namespace
