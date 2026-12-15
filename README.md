@@ -42,8 +42,10 @@ C:\Program Files\RedPanda-Cpp\mingw32153\bin\g++.exe
 g++ -std=c++17 -O2 -Wall -Wextra -finput-charset=UTF-8 -mwindows ^
     Sudoku.cpp -o Sudoku.exe ^
     -lgraphics -luuid -lmsimg32 -lgdi32 -limm32 -lole32 -loleaut32 ^
-    -lwinmm -lgdiplus -static
+    -lwinmm -lgdiplus -static -s
 ```
+
+`-s` 会去掉可执行文件中的符号表，静态链接下可将体积从约 1093 KB 降到约 509 KB。
 
 ## 操作
 

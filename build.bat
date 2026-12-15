@@ -43,7 +43,7 @@ echo [2/3] Compiling Sudoku.cpp...
 "%CXX%" -std=c++17 -O2 -Wall -Wextra -finput-charset=UTF-8 -mwindows ^
     Sudoku.cpp %RESOURCE% -o Sudoku.exe ^
     -lgraphics -luuid -lmsimg32 -lgdi32 -limm32 -lole32 -loleaut32 ^
-    -lwinmm -lgdiplus -static
+    -lwinmm -lgdiplus -static -s
 
 if errorlevel 1 (
     echo.
