@@ -33,6 +33,13 @@ namespace {
 // ---------------------------------------------------------------------------
 
 using Clock = std::chrono::steady_clock;
+uint64_t TickMillis() {
+#ifdef _WIN32
+    return GetTickCount64();
+#else
+    return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now().time_since_epoch()).count());
+#endif
+}
 
 constexpr int kW = 1500;
 constexpr int kH = 930;
@@ -147,9 +154,13 @@ void UseFont(int size, int weight, const wchar_t* face) {
         return;
     }
 
+#ifdef _WIN32
     setfont(size, 0, face, 0, 0, weight, false, false, false,
             DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
             CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE);
+#else
+    setfont(size, 0, face, 0, 0, weight, false, false, false);
+#endif
     cache.size = size;
     cache.weight = weight;
     cache.face = face;
@@ -296,7 +307,7 @@ const LevelInfo kLevels[4] = {
 // ---------------------------------------------------------------------------
 
 std::mt19937 gRng(static_cast<unsigned int>(
-    std::random_device{}() ^ static_cast<unsigned int>(GetTickCount64())));
+    std::random_device{}() ^ static_cast<unsigned int>(TickMillis())));
 
 int RandomInt(int lo, int hi) {
     std::uniform_int_distribution<int> dist(lo, hi);
@@ -978,7 +989,11 @@ void SudokuApp::Run() {
 
         DrawFrame();
         flushwindow();
+#ifdef _WIN32
         Sleep(15);
+#else
+        delay_ms(15);
+#endif
     }
 }
 
@@ -2017,7 +2032,7 @@ void SudokuApp::DrawGeneratingDialog() {
     setcolor(Col(228, 232, 243));
     ege_circle(cx, cy, 24.0f);
 
-    const int angle = static_cast<int>((GetTickCount64() / 5) % 360);
+    const int angle = static_cast<int>((TickMillis() / 5) % 360);
     setlinewidth(4.5f);
     setcolor(kAccent);
     ege_arc(cx - 24.0f, cy - 24.0f, 48.0f, 48.0f,
@@ -2056,7 +2071,9 @@ void SudokuApp::DrawToast() {
 // ---------------------------------------------------------------------------
 
 int main() {
+#ifdef _WIN32
     SetProcessDPIAware();
+#endif
     initgraph(kW, kH, INIT_RENDERMANUAL | INIT_NOFORCEEXIT);
     setcaption(L"数独 · Sudoku");
     setrendermode(RENDER_MANUAL);
@@ -2066,6 +2083,7 @@ int main() {
     ege_enable_aa(true);
 
     // 将固定尺寸窗口放到屏幕中央
+#ifdef _WIN32
     if (HWND hwnd = getHWnd()) {
         RECT wr{};
         GetWindowRect(hwnd, &wr);
@@ -2076,6 +2094,8 @@ int main() {
         SetWindowPos(hwnd, nullptr, (sw - ww) / 2, (sh - wh) / 2, 0, 0,
                      SWP_NOSIZE | SWP_NOZORDER);
     }
+
+#endif
 
     SudokuApp app;
     app.Run();
