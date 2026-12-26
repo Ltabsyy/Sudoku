@@ -82,3 +82,17 @@ g++ -std=c++17 -O2 -Wall -Wextra -finput-charset=UTF-8 -mwindows ^
 | `sudoku.rc` | 图标资源描述 |
 | `sudoku_icon_256.png` | 图标预览 |
 | `preview.png` | 游戏截图 |
+
+## XEGE Native 构建（macOS / Linux）
+
+使用已解压的 XEGE 26.12 Native SDK（含原生绘制性能及 Unicode 格式化修复）、CMake 3.20+ 与 C++17 编译器。
+macOS 使用 AppleClang（Intel / Apple Silicon）；Linux 使用 GCC 或 Clang、Cairo 与 X11 开发库（Debian/Ubuntu：`libcairo2-dev libx11-dev pkg-config`）。
+Linux 需原生 X11 或 XWayland 图形会话；无需 Wine、MinGW 交叉工具链。
+
+```sh
+cmake -S . -B build -DEGE_SDK_DIR=/path/to/ege-26.12.0 -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+./build/Sudoku
+```
+
+原 Windows 的 `build.bat`、图标资源和 Windows 初始化路径保留。Native 版已能完成基本数独交互，但绘制速度随设备而异，较旧 Intel Mac 上可能有明显延迟，暂不保证与 Windows 版本同等流畅。
